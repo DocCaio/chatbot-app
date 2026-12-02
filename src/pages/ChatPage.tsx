@@ -10,7 +10,7 @@ export default function ChatPage() {
   const { messages, isLoading, error, sendMessage, stop, clear } =
     useChat(conversationId);
 
-  // /chat/<id> que não existe (apagada ou link antigo)
+
   if (conversationId && !getConversation(conversationId)) {
     return <Navigate to="/chat" replace />;
   }
