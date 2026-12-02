@@ -55,7 +55,6 @@ export function useChat(conversationId?: string): UseChatReturn {
     setMessages(next);
   }, []);
 
-  // Trocou de conversa pela URL: aborta o stream e carrega a outra conversa.
   useEffect(() => {
     if (conversationId === activeIdRef.current) return;
     abortRef.current?.abort();
