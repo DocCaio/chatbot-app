@@ -5,6 +5,7 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,31 +18,48 @@ env:
   VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+ 
+  VERCEL_CLI: vercel@latest
 
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+
+      - run: corepack enable
 
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: yarn
 
       - name: Verificar secrets
         run: |
           for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
-            if [ -z "${!v}" ]; then echo "::error::Secret $v não configurado"; exit 1; fi
+            if [ -z "${!v}" ]; then
+              echo "::error::Secret $v não configurado"
+              exit 1
+            fi
           done
 
       - name: Puxar configuração do projeto na Vercel
-        run: npx vercel@latest pull --yes --environment=production
+        run: npx ${{ env.VERCEL_CLI }} pull --yes --environment=production --token=$VERCEL_TOKEN
 
       - name: Build
-        run: npx vercel@latest build --prod
+        run: npx ${{ env.VERCEL_CLI }} build --prod --token=$VERCEL_TOKEN
 
       - name: Deploy
-        run: npx vercel@latest deploy --prebuilt --prod
+        id: deploy
+        run: |
+          url=$(npx ${{ env.VERCEL_CLI }} deploy --prebuilt --prod --token=$VERCEL_TOKEN)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Resumo
+        run: |
+          echo "Deploy em produção - ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
