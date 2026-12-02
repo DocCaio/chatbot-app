@@ -6,7 +6,6 @@ function isBrowser() {
   return typeof window !== "undefined" && !!window.localStorage;
 }
 
-
 function normalize(conversations: Conversation[]): Conversation[] {
   return conversations.map((c) => ({
     ...c,
@@ -35,8 +34,9 @@ export function saveConversations(conversations: Conversation[]): void {
   if (!isBrowser()) return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
-  } catch {
-    
+  } catch (error) {
+  
+    console.warn("Não foi possível salvar as conversas no localStorage", error);
   }
 }
 
@@ -44,7 +44,8 @@ export function clearConversations(): void {
   if (!isBrowser()) return;
   try {
     window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
+  } catch (error) {
     
+    console.warn("Não foi possível limpar as conversas do localStorage", error);
   }
 }
