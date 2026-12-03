@@ -28,15 +28,17 @@ export function makeConversation(
   };
 }
 
+
 export function streamOf(...chunks: string[]) {
   return async function* (): AsyncGenerator<string, void, unknown> {
     for (const chunk of chunks) yield chunk;
   };
 }
 
+
 export function failingStream(message: string) {
+
   return async function* (): AsyncGenerator<string, void, unknown> {
-    
     throw new Error(message);
   };
 }
