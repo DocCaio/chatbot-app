@@ -62,7 +62,9 @@ describe("useChat", () => {
   });
 
   it("envia a mensagem e junta os trechos da resposta", async () => {
-    mockedStream.mockImplementation(streamOf("Olá", " mundo"));
+    mockedStream.mockImplementation(
+      streamOf("Olá", " mundo") as unknown as typeof streamChat,
+    );
     const { result } = setup();
 
     await act(async () => {
@@ -83,7 +85,9 @@ describe("useChat", () => {
   });
 
   it("salva a conversa ao final da resposta", async () => {
-    mockedStream.mockImplementation(streamOf("Brasília"));
+    mockedStream.mockImplementation(
+      streamOf("Brasília") as unknown as typeof streamChat,
+    );
     const { result } = setup();
 
     await act(async () => {
@@ -110,12 +114,16 @@ describe("useChat", () => {
   it("envia o histórico anterior na segunda mensagem", async () => {
     const { result } = setup();
 
-    mockedStream.mockImplementation(streamOf("r1"));
+    mockedStream.mockImplementation(
+      streamOf("r1") as unknown as typeof streamChat,
+    );
     await act(async () => {
       await result.current.sendMessage("p1");
     });
 
-    mockedStream.mockImplementation(streamOf("r2"));
+    mockedStream.mockImplementation(
+      streamOf("r2") as unknown as typeof streamChat,
+    );
     await act(async () => {
       await result.current.sendMessage("p2");
     });
@@ -126,7 +134,9 @@ describe("useChat", () => {
   });
 
   it("mostra o erro quando a API falha", async () => {
-    mockedStream.mockImplementation(failingStream("Falha na API"));
+    mockedStream.mockImplementation(
+      failingStream("Falha na API") as unknown as typeof streamChat,
+    );
     const { result } = setup();
 
     await act(async () => {
@@ -139,7 +149,9 @@ describe("useChat", () => {
   });
 
   it("trata resposta vazia como erro", async () => {
-    mockedStream.mockImplementation(streamOf());
+    mockedStream.mockImplementation(
+      streamOf() as unknown as typeof streamChat,
+    );
     const { result } = setup();
 
     await act(async () => {
@@ -153,12 +165,15 @@ describe("useChat", () => {
   });
 
   it("mantém o trecho parcial quando o usuário para a resposta", async () => {
-    mockedStream.mockImplementation(async function* (_history, _prompt, signal) {
-      yield "parcial";
-      await new Promise<void>((resolve) =>
-        signal?.addEventListener("abort", () => resolve()),
-      );
-    });
+    mockedStream.mockImplementation(((_history, _prompt, signal) => {
+      return (async function* () {
+        yield "parcial";
+        await new Promise<void>((resolve) =>
+          signal?.addEventListener("abort", () => resolve()),
+        );
+      })();
+    }) as typeof streamChat);
+
     const { result } = setup();
 
     let pending!: Promise<void>;
@@ -184,7 +199,9 @@ describe("useChat", () => {
   });
 
   it("apaga a conversa ao limpar", async () => {
-    mockedStream.mockImplementation(streamOf("ok"));
+    mockedStream.mockImplementation(
+      streamOf("ok") as unknown as typeof streamChat,
+    );
     const { result } = setup();
 
     await act(async () => {

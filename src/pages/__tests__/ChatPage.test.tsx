@@ -39,7 +39,9 @@ describe("ChatPage", () => {
   });
 
   it("envia a pergunta, mostra a resposta e abre a conversa pela URL", async () => {
-    mockedStream.mockImplementation(streamOf("Resposta do Gemini"));
+    mockedStream.mockImplementation(
+      streamOf("Resposta do Gemini") as unknown as typeof streamChat,
+    );
     renderChat();
 
     await sendMessage("Olá!");
@@ -52,7 +54,9 @@ describe("ChatPage", () => {
   });
 
   it("mostra o erro quando a API falha", async () => {
-    mockedStream.mockImplementation(failingStream("Falha na API"));
+    mockedStream.mockImplementation(
+      failingStream("Falha na API") as unknown as typeof streamChat,
+    );
     renderChat();
 
     await sendMessage("oi");
@@ -67,11 +71,15 @@ describe("ChatPage", () => {
   });
 
   it("apaga a conversa e volta para o estado vazio", async () => {
-    mockedStream.mockImplementation(streamOf("ok"));
+    mockedStream.mockImplementation(
+      streamOf("ok") as unknown as typeof streamChat,
+    );
     renderChat();
     const user = await sendMessage("oi");
 
-    await user.click(await screen.findByRole("button", { name: "Apagar conversa" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Apagar conversa" }),
+    );
 
     expect(
       await screen.findByRole("heading", { name: "Como posso ajudar?" }),
