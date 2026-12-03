@@ -37,8 +37,10 @@ export function streamOf(...chunks: string[]) {
 
 
 export function failingStream(message: string) {
+  return (
 
-  return async function* (): AsyncGenerator<string, void, unknown> {
-    throw new Error(message);
-  };
+    async function* (): AsyncGenerator<string, void, unknown> {
+      throw new Error(message);
+    }
+  );
 }
