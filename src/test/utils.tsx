@@ -8,6 +8,7 @@ interface Options {
   path?: string;
 }
 
+
 function LocationDisplay() {
   const location = useLocation();
   return <div data-testid="location">{location.pathname}</div>;
