@@ -1,10 +1,20 @@
 import { GoogleGenAI } from "@google/genai";
 import type { Message } from "../types/chat";
 
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 const MODEL = import.meta.env.VITE_GEMINI_MODEL || "gemini-3.5-flash-lite";
 
-const ai = new GoogleGenAI({ apiKey });
+let client: GoogleGenAI | null = null;
+
+function getClient(): GoogleGenAI {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error(
+      "Chave da API não configurada. Defina VITE_GEMINI_API_KEY no .env (local) ou nas Environment Variables da Vercel e faça um novo deploy.",
+    );
+  }
+  client ??= new GoogleGenAI({ apiKey });
+  return client;
+}
 
 function parseJson(text: string): unknown {
   try {
@@ -33,11 +43,7 @@ export async function* streamChat(
   prompt: string,
   signal?: AbortSignal,
 ) {
-  if (!apiKey) {
-    throw new Error(
-      "Chave da API não configurada. Defina VITE_GEMINI_API_KEY no .env.",
-    );
-  }
+  const ai = getClient();
 
   try {
     const chat = ai.chats.create({
